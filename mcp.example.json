@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "bugbounty-forum": {
+      "command": "node",
+      "args": [
+        "/absolute/path/to/bugbounty-forum-mcp/dist/cli.js",
+        "serve"
+      ],
+      "env": {
+        "BBF_REQUEST_INTERVAL_MS": "1000",
+        "BBF_CACHE_TTL_MS": "30000"
+      }
+    }
+  }
+}
