@@ -1,0 +1,61 @@
+{
+  "name": "bugbounty-forum-mcp",
+  "version": "0.1.0",
+  "description": "Live, read-only MCP research tools for public bugbounty.forum posts and conversations.",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "bin": {
+    "bugbounty-forum-mcp": "dist/cli.js"
+  },
+  "exports": {
+    ".": "./dist/index.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "docs",
+    "mcp.example.json",
+    ".env.example",
+    "README.pl.md",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "check": "tsc --noEmit -p tsconfig.json",
+    "test": "tsx --test tests/*.test.ts",
+    "test:live": "npm run build && tsx scripts/live-smoke.ts",
+    "start": "node dist/cli.js serve",
+    "prepare": "npm run build"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.19.0",
+    "tsx": "4.23.15",
+    "typescript": "^5.9.3"
+  },
+  "license": "MIT",
+  "types": "./dist/index.d.ts",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Ximeeek/bugbounty-forum-mcp.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Ximeeek/bugbounty-forum-mcp/issues"
+  },
+  "homepage": "https://github.com/Ximeeek/bugbounty-forum-mcp#readme",
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "bug-bounty",
+    "web-security",
+    "security-research",
+    "forum",
+    "typescript"
+  ]
+}

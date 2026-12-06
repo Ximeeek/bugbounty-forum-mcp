@@ -1,0 +1,15 @@
+node_modules/
+dist/
+coverage/
+.env
+.env.*
+!.env.example
+*.log
+*.tsbuildinfo
+.artifacts/
+
+# Machine-local MCP configuration and generated packages
+mcp.local.json
+*.tgz
+.DS_Store
+Thumbs.db
