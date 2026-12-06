@@ -80,6 +80,27 @@ test('empty Hot does not silently fall back or report that the whole forum is em
   assert.match(result.warnings.join(' '), /sort=new/);
 });
 
+test('exhausted post pages are distinguished from empty first-page sorts', async () => {
+  for (const sort of ['new', 'hot', 'rising'] as const) {
+    const { client } = fixture(() => listing({ posts: [], total: 454, page: 9999, page_size: 100 }));
+    const result = await client.listPosts({ sort, page: 9999, pageSize: 100 });
+    assert.equal(result.pagination.nextPage, null);
+    assert.match(result.warnings.join(' '), /beyond the upstream reported result window/);
+    assert.doesNotMatch(result.warnings.join(' '), /sort=new|Hot\/Rising/);
+  }
+});
+
+test('empty in-range New pages and a zero total never suggest switching to New', async () => {
+  const { client } = fixture(() => listing({ posts: [], total: 454, page: 1 }));
+  const first = await client.listPosts({ sort: 'new' });
+  assert.match(first.warnings.join(' '), /within the upstream reported result window/);
+  assert.doesNotMatch(first.warnings.join(' '), /sort=new/);
+  const later = fixture(() => listing({ posts: [], total: 454, page: 2 }));
+  assert.doesNotMatch((await later.client.listPosts({ sort: 'hot', page: 2 })).warnings.join(' '), /sort=new/);
+  const empty = fixture(() => listing({ posts: [], total: 0 }));
+  assert.deepEqual((await empty.client.listPosts()).warnings, []);
+});
+
 test('post pagination stops on a short page and forwards real exclusion parameters', async () => {
   const { client, calls } = fixture(() => listing({ posts: [post()], page: 2, page_size: 3 }));
   const result = await client.listPosts({ page: 2, pageSize: 3, excludeFlairIds: [OTHER] });

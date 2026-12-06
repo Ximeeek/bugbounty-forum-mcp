@@ -28,7 +28,11 @@ export class ForumClient {
     const data = parse(ListingSchema, result.data, 'post listing');
     const budget = new TextBudget(options.maxContentChars ?? 2000);
     const warnings: string[] = [];
-    if (!data.posts.length && !data.bottom_posts.length && data.total > 0) warnings.push('This sort returned no posts despite a positive upstream total. Try sort=new; Hot/Rising may have no recent entries. No fallback sort was silently substituted.');
+    if (!data.posts.length && !data.bottom_posts.length && data.total > 0) {
+      if ((data.page - 1) * data.page_size >= data.total) warnings.push('This page is beyond the upstream reported result window. No later page is advertised; the total is not independently verified.');
+      else if (data.page === 1 && ['hot', 'rising'].includes(options.sort ?? 'new')) warnings.push('This first-page sort returned no posts despite a positive upstream total. Try sort=new; Hot/Rising may have no recent entries. No fallback sort was silently substituted.');
+      else warnings.push('This page returned no posts within the upstream reported result window. Counts and ordering can change between reads; no later page or different sort was silently substituted.');
+    }
     return { posts: data.posts.map(post => normalizePost(post, budget)), lowerRankedPosts: data.bottom_posts.map(post => normalizePost(post, budget)),
       sort: options.sort ?? 'new', pagination: pagination(data.page, data.page_size, new Set([...data.posts, ...data.bottom_posts].map(post => post.id)).size, data.total), source: source(result), warnings };
   }
