@@ -65,7 +65,7 @@ export class ForumClient {
     const id = postId(post);
     const result = await this.http.get('/posts/' + id, {}, { fresh: options.fresh ?? true, signal: options.signal });
     const raw = parse(PostSchema, result.data, 'post');
-    if (raw.id.toLowerCase() !== id) throw new ForumError('SCHEMA_CHANGED', 'The requested and returned post IDs differ.');
+    if (raw.id !== id) throw new ForumError('SCHEMA_CHANGED', 'The requested and returned post IDs differ.');
     return { post: normalizePost(raw, new TextBudget(options.maxContentChars ?? 15_000)), source: source(result), commentsIncluded: false };
   }
 
@@ -73,7 +73,7 @@ export class ForumClient {
     const id = postId(options.post);
     const result = await this.http.get('/posts/' + id, {}, { fresh: options.fresh ?? true, signal: options.signal });
     const raw = parse(PostSchema, result.data, 'post');
-    if (raw.id.toLowerCase() !== id) throw new ForumError('SCHEMA_CHANGED', 'The requested and returned post IDs differ.');
+    if (raw.id !== id) throw new ForumError('SCHEMA_CHANGED', 'The requested and returned post IDs differ.');
     const budget = new TextBudget(options.maxContentChars ?? 15_000);
     const post = normalizePost(raw, budget);
     const offset = options.commentOffset ?? 0;
@@ -113,9 +113,10 @@ export class ForumClient {
   async readComment(post: string, commentId: string, options: { maxContentChars?: number; fresh?: boolean; signal?: AbortSignal } = {}) {
     const id = postId(post);
     if (!UUID_PATTERN.test(commentId)) throw new ForumError('INVALID_COMMENT', 'Use a comment UUID.');
+    const requestedCommentId = commentId.toLowerCase();
     const result = await this.http.get('/posts/' + id + '/comments', {}, { fresh: options.fresh ?? true, signal: options.signal });
     const tree = flattenComments(result.data, id);
-    const target = tree.comments.find(item => item.raw.id.toLowerCase() === commentId.toLowerCase());
+    const target = tree.comments.find(item => item.raw.id === requestedCommentId);
     if (!target) throw new ForumError('NOT_FOUND', 'This comment was not present in the public thread response.');
     const budget = new TextBudget(options.maxContentChars ?? 15_000);
     const ancestors: typeof tree.comments = [];

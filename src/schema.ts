@@ -4,7 +4,9 @@ import { unicodePrefix } from './unicode.js';
 
 export const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const USER_PATTERN = /^[0-9a-f]{8}$/i;
-const id = z.string().regex(UUID_PATTERN);
+// UUID case is presentation, never identity. Normalize before graph checks,
+// pagination deduplication, or citation URLs can observe an upstream spelling.
+const id = z.string().regex(UUID_PATTERN).transform(value => value.toLowerCase());
 const count = z.number().int().nonnegative();
 export const FlairSchema = z.object({ id, label: z.string(), description: z.string().nullish(), color: z.string().nullish() });
 export const AuthorSchema = z.object({
@@ -145,7 +147,7 @@ export function flattenComments(input: unknown, expectedPostId: string) {
     const entry = stack.pop()!;
     if (entry.depth > 100 || comments.length >= 10_000) throw new ForumError('RESPONSE_TOO_LARGE', 'The comment tree exceeds the safe traversal limit.');
     const raw = parse(CommentSchema, entry.value, 'comment');
-    if (raw.post_id.toLowerCase() !== expectedPostId.toLowerCase() || seen.has(raw.id)) throw new ForumError('SCHEMA_CHANGED', 'The comments contain a duplicate ID or an unexpected parent post.');
+    if (raw.post_id !== expectedPostId.toLowerCase() || seen.has(raw.id)) throw new ForumError('SCHEMA_CHANGED', 'The comments contain a duplicate ID or an unexpected parent post.');
     if (entry.parent && raw.parent_comment_id && raw.parent_comment_id !== entry.parent) throw new ForumError('SCHEMA_CHANGED', 'A nested comment has an inconsistent parent ID.');
     const parent = entry.parent ?? raw.parent_comment_id ?? null;
     if (parent === raw.id) throw new ForumError('SCHEMA_CHANGED', 'A comment cannot be its own parent.');
