@@ -205,7 +205,7 @@ Set these in the process environment or your MCP client's `env` object. **`.env`
 | Variable | Default | Supported range |
 | --- | --- | --- |
 | `BBF_REQUEST_INTERVAL_MS` | 1,000 ms | 100–60,000 |
-| `BBF_TIMEOUT_MS` | 20,000 ms per attempt | 1,000–120,000 |
+| `BBF_TIMEOUT_MS` | 20,000 ms total per read, including queue time | 1,000–120,000 |
 | `BBF_CACHE_TTL_MS` | 30,000 ms | 0–300,000; zero disables caching |
 | `BBF_MAX_RETRIES` | 2 | 0–3 retries after the initial attempt |
 | `BBF_MAX_RESPONSE_BYTES` | 4 MiB | 64 KiB–16 MiB |
@@ -214,7 +214,7 @@ Set these in the process environment or your MCP client's `env` object. **`.env`
 
 The cache additionally has a fixed **32 MiB serialized UTF-8 payload budget**; JavaScript object overhead is additional. Cache, pacing, and cooldown are per process and disappear on restart. This is not a persistent content mirror.
 
-Requests are serialized. The client respects `Retry-After` and the forum's typed 429 `detail.retry_after` field. Long requested pauses are returned promptly as errors and retained as a shared cooldown. Retries and queueing mean a whole tool call can exceed the per-attempt timeout.
+Requests are serialized, with at most 32 distinct pending reads including the active read. A full queue returns `CLIENT_BUSY`; identical reads still coalesce. `BBF_TIMEOUT_MS` is a total per-read deadline including queue time, pacing, retries, fetch and body. Expired/cancelled entries are removed from the queue; they never run later. MCP request cancellation releases that caller, and a shared read continues for any remaining callers. Status exposes the pending limit, queued/active counts, overloads, timeouts and cancelled waiters. A tool that reads multiple endpoints can consume one deadline per endpoint. The client respects `Retry-After` and typed 429 `detail.retry_after`; long pauses return promptly as errors and remain a shared cooldown.
 
 **No guaranteed operator-published read quota was established.** Local pacing is a conservative client setting, not a rate entitlement.
 

@@ -166,7 +166,7 @@ node dist/cli.js serve
 | Zmienna | Domyślnie | Dopuszczalny zakres |
 |---|---:|---|
 | `BBF_REQUEST_INTERVAL_MS` | 1000 ms | 100–60 000 ms |
-| `BBF_TIMEOUT_MS` | 20 000 ms | 1000–120 000 ms na próbę |
+| `BBF_TIMEOUT_MS` | 20 000 ms na cały odczyt z kolejką | 1000–120 000 ms |
 | `BBF_CACHE_TTL_MS` | 30 000 ms | 0–300 000 ms; 0 wyłącza cache |
 | `BBF_MAX_RETRIES` | 2 | 0–3 ponowienia, poza pierwszą próbą |
 | `BBF_MAX_RESPONSE_BYTES` | 4 194 304 B — 4 MiB | 65 536–16 777 216 B |
@@ -175,7 +175,7 @@ node dist/cli.js serve
 
 Żądania sieciowe są serializowane, domyślnie ze startem nie częściej niż co sekundę w jednym procesie. Identyczne równoczesne odczyty są łączone. Cache ma limit liczby wpisów oraz stały łączny budżet **32 MiB zserializowanych danych UTF-8**; narzut obiektów JavaScript jest dodatkowy. Restart procesu usuwa cache.
 
-Ponawiane są wybrane błędy sieciowe, timeouty, 429 i przejściowe błędy backendu. Klient uwzględnia `Retry-After` oraz obsługiwany JSON `detail.retry_after`; dłuższa przerwa jest zwracana jako błąd z czasem oczekiwania, zamiast nieograniczonego blokowania narzędzia. Timeout i retry dotyczą pojedynczych prób, więc całe wywołanie może trwać dłużej niż `BBF_TIMEOUT_MS`.
+Ponawiane są wybrane błędy sieciowe, 429 i przejściowe błędy backendu. Klient uwzględnia `Retry-After` oraz obsługiwany JSON `detail.retry_after`; dłuższa przerwa jest zwracana jako błąd z czasem oczekiwania. `BBF_TIMEOUT_MS` obejmuje cały odczyt: kolejkę, odstępy, ponowienia i treść odpowiedzi. Limit wynosi 32 różne odczyty z aktywnym; nadmiar zwraca `CLIENT_BUSY`. Anulowane i wygasłe zadania są usuwane, a anulowanie jednego odbiorcy nie przerywa współdzielonego odczytu pozostałych. Status pokazuje kolejkę, aktywne zadania i liczniki. Narzędzie czytające kilka endpointów korzysta z osobnego limitu czasu na każdy odczyt.
 
 **Lokalne tempo nie jest limitem ani przydziałem gwarantowanym przez operatora.** Nie ustalono opublikowanej liczbowej kwoty odczytów serwisu. Kilka uruchomionych procesów ma oddzielne kolejki i cache.
 

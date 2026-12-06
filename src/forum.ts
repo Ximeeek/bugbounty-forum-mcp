@@ -6,9 +6,9 @@ import { AuthorSchema, CommentSchema, FlairSchema, ListingSchema, PostSchema, Te
   type NormalizedComment } from './schema.js';
 
 export type Sort = 'new' | 'hot' | 'rising' | 'top' | 'best' | 'controversial';
-export interface ListOptions { sort?: Sort; page?: number; pageSize?: number; excludeFlairIds?: string[]; maxContentChars?: number; fresh?: boolean }
+export interface ListOptions { sort?: Sort; page?: number; pageSize?: number; excludeFlairIds?: string[]; maxContentChars?: number; fresh?: boolean; signal?: AbortSignal }
 export interface SearchOptions extends ListOptions { query: string; searchType?: 'all' | 'posts' | 'comments'; commentOffset?: number; commentLimit?: number }
-export interface ThreadOptions { post: string; commentOffset?: number; maxComments?: number; maxContentChars?: number; fresh?: boolean }
+export interface ThreadOptions { post: string; commentOffset?: number; maxComments?: number; maxContentChars?: number; fresh?: boolean; signal?: AbortSignal }
 type HttpResult = Awaited<ReturnType<ForumHttpClient['get']>>;
 function source(result: HttpResult) { return { forum: 'bugbounty.forum', endpoint: result.sourceUrl, fetchedAt: result.fetchedAt, cacheHit: result.cacheHit, transport: 'anonymous_public_frontend_api', evidenceType: 'community_discussion' }; }
 function pagination(page: number, pageSize: number, length: number, total?: number) {
@@ -57,9 +57,9 @@ export class ForumClient {
     };
   }
 
-  async readPost(post: string, options: { maxContentChars?: number; fresh?: boolean } = {}) {
+  async readPost(post: string, options: { maxContentChars?: number; fresh?: boolean; signal?: AbortSignal } = {}) {
     const id = postId(post);
-    const result = await this.http.get('/posts/' + id, {}, { fresh: options.fresh ?? true });
+    const result = await this.http.get('/posts/' + id, {}, { fresh: options.fresh ?? true, signal: options.signal });
     const raw = parse(PostSchema, result.data, 'post');
     if (raw.id.toLowerCase() !== id) throw new ForumError('SCHEMA_CHANGED', 'The requested and returned post IDs differ.');
     return { post: normalizePost(raw, new TextBudget(options.maxContentChars ?? 15_000)), source: source(result), commentsIncluded: false };
@@ -67,7 +67,7 @@ export class ForumClient {
 
   async readThread(options: ThreadOptions) {
     const id = postId(options.post);
-    const result = await this.http.get('/posts/' + id, {}, { fresh: options.fresh ?? true });
+    const result = await this.http.get('/posts/' + id, {}, { fresh: options.fresh ?? true, signal: options.signal });
     const raw = parse(PostSchema, result.data, 'post');
     if (raw.id.toLowerCase() !== id) throw new ForumError('SCHEMA_CHANGED', 'The requested and returned post IDs differ.');
     const budget = new TextBudget(options.maxContentChars ?? 15_000);
@@ -75,7 +75,7 @@ export class ForumClient {
     const offset = options.commentOffset ?? 0;
     const limit = options.maxComments ?? 50;
     try {
-      const response = await this.http.get('/posts/' + id + '/comments', {}, { fresh: options.fresh ?? true });
+      const response = await this.http.get('/posts/' + id + '/comments', {}, { fresh: options.fresh ?? true, signal: options.signal });
       const tree = flattenComments(response.data, id);
       const selected = tree.comments.slice(offset, offset + limit);
       const comments = selected.map(item => normalizeComment(item.raw, budget, item.parent, item.depth));
@@ -95,6 +95,7 @@ export class ForumClient {
           ...(raw.is_deleted || raw.deleted_by_mod ? ['The post is deleted. Tombstones and surviving comments are retained.'] : [])],
       } };
     } catch (error) {
+      if (error instanceof ForumError && error.code === 'CANCELLED') throw error;
       return { post, comments: [] as NormalizedComment[], source: source(result), commentSource: null, coverage: {
         offset, limit, returned: 0, totalReturnedByUpstream: null, rootCount: null, visibleCount: null, deletedCount: null,
         reportedCommentCount: raw.comment_count, matchesReportedVisibleCount: false,
@@ -105,10 +106,10 @@ export class ForumClient {
     }
   }
 
-  async readComment(post: string, commentId: string, options: { maxContentChars?: number; fresh?: boolean } = {}) {
+  async readComment(post: string, commentId: string, options: { maxContentChars?: number; fresh?: boolean; signal?: AbortSignal } = {}) {
     const id = postId(post);
     if (!UUID_PATTERN.test(commentId)) throw new ForumError('INVALID_COMMENT', 'Use a comment UUID.');
-    const result = await this.http.get('/posts/' + id + '/comments', {}, { fresh: options.fresh ?? true });
+    const result = await this.http.get('/posts/' + id + '/comments', {}, { fresh: options.fresh ?? true, signal: options.signal });
     const tree = flattenComments(result.data, id);
     const target = tree.comments.find(item => item.raw.id.toLowerCase() === commentId.toLowerCase());
     if (!target) throw new ForumError('NOT_FOUND', 'This comment was not present in the public thread response.');
@@ -125,14 +126,14 @@ export class ForumClient {
         context: 'ancestors_and_direct_reply_ids', contentTruncated: comment.contentTruncated || normalizedAncestors.some(entry => entry.contentTruncated) } };
   }
 
-  async listFlairs(options: { fresh?: boolean } = {}) {
+  async listFlairs(options: { fresh?: boolean; signal?: AbortSignal } = {}) {
     const result = await this.http.get('/flairs', {}, options);
     const data = parse(z.array(FlairSchema), result.data, 'flairs');
     return { flairs: data.map(flair => ({ id: flair.id, label: flair.label, description: flair.description ?? null })),
       source: source(result), notice: 'These are native forum flairs mixing post formats and technical topics, not an exhaustive vulnerability taxonomy. Listings/search support excluding flair IDs, not positive inclusion.' };
   }
 
-  async userProfile(user: string, options: { fresh?: boolean } = {}) {
+  async userProfile(user: string, options: { fresh?: boolean; signal?: AbortSignal } = {}) {
     const id = userId(user);
     const result = await this.http.get('/users/' + id, {}, options);
     const raw = parse(AuthorSchema, result.data, 'public author profile');
@@ -141,7 +142,7 @@ export class ForumClient {
       joinedAt: raw.created_at ?? null, source: source(result), notice: 'Badges, karma and public counts do not verify vulnerability claims or authorize tests. Counts may exclude tombstones.' };
   }
 
-  async userActivity(user: string, kind: 'posts' | 'comments', options: { page?: number; pageSize?: number; maxContentChars?: number; fresh?: boolean } = {}) {
+  async userActivity(user: string, kind: 'posts' | 'comments', options: { page?: number; pageSize?: number; maxContentChars?: number; fresh?: boolean; signal?: AbortSignal } = {}) {
     const id = userId(user);
     const page = options.page ?? 1;
     const pageSize = options.pageSize ?? 20;
@@ -154,8 +155,8 @@ export class ForumClient {
       notice: 'A full page only indicates that another page is possible. Public counters may exclude deleted records; they are not used to end pagination.' };
   }
 
-  async status(fresh = true) {
-    const result = await this.listPosts({ sort: 'new', pageSize: 1, maxContentChars: 100, fresh });
+  async status(fresh = true, signal?: AbortSignal) {
+    const result = await this.listPosts({ sort: 'new', pageSize: 1, maxContentChars: 100, fresh, signal });
     const sample = result.posts[0] ?? result.lowerRankedPosts[0];
     return { liveReadable: Boolean(sample), state: sample ? 'public_posts_readable' : 'no_public_posts_returned',
       authentication: 'anonymous_no_key_required', storage: 'bounded_memory_cache_only_no_local_mirror', samplePost: sample ? { id: sample.id, title: sample.title, url: sample.url } : null,

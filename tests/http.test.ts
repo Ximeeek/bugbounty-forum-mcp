@@ -155,7 +155,7 @@ test('retryable 5xx respects short Retry-After and keeps retry count bounded', a
 
 test('network failures are retried without exposing fetch errors', async () => {
   let count = 0;
-  const client = new ForumHttpClient(config({ maxRetries: 1 }), fetcher(() => { if (++count === 1) throw new Error('secret-at-network-layer'); return json([]); }));
+  const client = new ForumHttpClient(config({ maxRetries: 1, timeoutMs: 2000 }), fetcher(() => { if (++count === 1) throw new Error('secret-at-network-layer'); return json([]); }));
   assert.deepEqual((await client.get('/posts')).data, []);
   assert.equal(count, 2);
 });
