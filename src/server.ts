@@ -7,6 +7,7 @@ import { ForumHttpClient } from './http.js';
 import { extractTextReferences } from './references.js';
 import { planResearch, researchGuide } from './research.js';
 import { UUID_PATTERN } from './schema.js';
+import { unicodePrefix } from './unicode.js';
 
 export const VERSION = '0.1.0';
 const readAnnotations = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true };
@@ -69,7 +70,10 @@ export function createServer(config: Config = loadConfig(), dependencies: { http
     for (const entry of [thread.post, ...thread.comments]) {
       const extracted = extractTextReferences(entry.content);
       for (const url of extracted.urls) { const old = links.get(url); if (old) { if (!old.sourceUrls.includes(entry.url)) old.sourceUrls.push(entry.url); } else links.set(url, { url, sourceUrls: [entry.url] }); }
-      for (const block of extracted.code) blocks.push({ sourceUrl: entry.url, language: block.language, text: block.text.slice(0, 4000), originalLength: block.text.length, truncated: block.text.length > 4000 });
+      for (const block of extracted.code) {
+        const text = unicodePrefix(block.text, 4000);
+        blocks.push({ sourceUrl: entry.url, language: block.language, text, originalLength: block.text.length, truncated: text.length < block.text.length });
+      }
     }
     const limit = args.maxItems ?? 30;
     return { postUrl: thread.post.url, links: [...links.values()].slice(0, limit), codeBlocks: blocks.slice(0, Math.min(limit, 20)),

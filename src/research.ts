@@ -1,3 +1,5 @@
+import { unicodePrefix } from './unicode.js';
+
 /** Pure query planning. This module performs no network, filesystem or target testing. */
 export interface ResearchPlan {
   topic: string;
@@ -123,7 +125,7 @@ export function planResearch(topic: string): ResearchPlan {
   const matchable = normalized.normalize("NFD").replace(/\p{Diacritic}/gu, "");
   const theme = themes.find((candidate) => candidate.match.test(matchable));
   const variants = theme?.variants?.filter(([match]) => match.test(matchable)).map(([, query]) => query) ?? [];
-  const fallback = normalized.slice(0, 72).replace(/[\uD800-\uDBFF]$/u, "").trim();
+  const fallback = unicodePrefix(normalized, 72).trim();
   const queries = [...new Set([...variants, ...(theme?.queries ?? [fallback])])].slice(0, 4);
   return {
     topic: normalized,

@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { ForumError } from './errors.js';
+import { unicodePrefix } from './unicode.js';
 
 export const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const USER_PATTERN = /^[0-9a-f]{8}$/i;
@@ -90,7 +91,7 @@ export class TextBudget {
   remaining: number;
   constructor(public perItem: number, total = 80_000) { this.remaining = total; }
   take(text: string) {
-    const content = text.slice(0, Math.max(0, Math.min(this.perItem, this.remaining)));
+    const content = unicodePrefix(text, Math.min(this.perItem, this.remaining));
     this.remaining -= content.length;
     return { content, contentLength: text.length, contentTruncated: content.length < text.length };
   }
