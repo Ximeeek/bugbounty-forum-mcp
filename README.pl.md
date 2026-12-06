@@ -201,3 +201,5 @@ npm run test:live
 Materiały projektowe: [ustalenia dostępu i zachowania backendu](docs/access-research.md) oraz [research funkcji agenta](docs/feature-research.md). Przy różnicach między wstępnymi hipotezami researchu funkcji a potwierdzonym odczytem aktualną podstawą są dokument dostępu i implementacja.
 
 Wynik odbioru tej wersji: [weryfikacja i testy](docs/validation.md).
+
+[Naprawa po pogłębionym audycie](docs/deep-audit-remediation-2026-12-06.md) opisuje późniejszą poprawkę tożsamości UUID, 102 zaliczone testy lokalne, niezależne próby błędów oraz świeży test stdio obejmujący 16 sprawdzeń na żywo.

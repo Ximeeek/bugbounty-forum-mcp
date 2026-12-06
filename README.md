@@ -231,6 +231,8 @@ The ordinary test suite is offline and includes a real child-process stdio hands
 
 Initial validation on December 6, 2026 passed **80 automated tests and 16 live acceptance checks** across all 12 tools, the resource, and the prompt. See [validation notes](docs/validation.md) and the [recorded live results](docs/live-validation-2026-12-06.json). These are dated observations, not a guarantee of future service availability.
 
+The [deep-audit remediation](docs/deep-audit-remediation-2026-12-06.md) records the later UUID identity fix, 102 passing offline tests, independent fault probes, and a fresh 16-check live stdio run.
+
 GitHub Actions checks Node.js 22 and 24 on Linux and Windows. A separate manually triggered live workflow keeps routine pull requests independent of forum availability.
 
 ### Code map

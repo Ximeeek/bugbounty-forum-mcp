@@ -4,6 +4,7 @@
 
 ### Fixed
 
+- Canonicalize upstream UUIDs before duplicate/self-parent checks, parent/context lookups, pagination deduplication and citation normalization (deep audit F05); add eight identity regressions, reaching 102 passing offline tests. See [deep-audit remediation](docs/deep-audit-remediation-2026-12-06.md).
 - Preserve Unicode scalar boundaries in per-item/shared text budgets, poll choices, fenced-code text and labels, and query fallbacks (audit F01).
 - Expose `commentOffset` and `referenceOffset` for extraction, with an actionable `extraction.next`, window-scoped attribution, snapshot caveats and explicit clipped-body recovery (F05).
 - Cap distinct pending reads at 32 with `CLIENT_BUSY`, physical queue removal, total read deadlines and cancellation that preserves other coalesced callers (F06).
