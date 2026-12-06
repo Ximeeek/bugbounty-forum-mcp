@@ -1,0 +1,185 @@
+{
+  "checkedAt": "2026-12-06T09:26:43.132Z",
+  "transport": "stdio",
+  "live": true,
+  "mocked": false,
+  "passed": 16,
+  "checks": [
+    {
+      "tool": "initialize/tools-list",
+      "passed": true,
+      "evidence": {
+        "count": 12,
+        "protocol": "real_stdio_child_process"
+      }
+    },
+    {
+      "tool": "forum_status",
+      "passed": true,
+      "evidence": {
+        "liveReadable": true,
+        "reportedPosts": 454,
+        "fetchedAt": "2026-12-06T09:26:31.314Z"
+      }
+    },
+    {
+      "tool": "list_posts",
+      "passed": true,
+      "evidence": {
+        "pages": [
+          1,
+          2
+        ],
+        "firstIds": [
+          "f52ae07f-fb40-42fb-a2f6-533bcb9ab374",
+          "b43a9338-ba66-4f59-aa22-2f6d4d8c13fe"
+        ],
+        "nextPage": 3
+      }
+    },
+    {
+      "tool": "search_forum",
+      "passed": true,
+      "evidence": {
+        "posts": 3,
+        "commentsReturned": 2,
+        "upstreamCommentMatches": 50,
+        "continuedCommentId": "038e64ae-8dee-4ffb-8606-805e901a7b02",
+        "continuationCacheHit": true
+      }
+    },
+    {
+      "tool": "read_post",
+      "passed": true,
+      "evidence": {
+        "id": "0198fcf1-d3c6-4a79-a377-1fb90b28c21c",
+        "title": "[AMA] Critical Thinking - Bug Bounty Podcast",
+        "chars": 759,
+        "reportedComments": 40
+      }
+    },
+    {
+      "tool": "read_post/poll",
+      "passed": true,
+      "evidence": {
+        "id": "3344988f-8a9e-4943-bbdb-7376b403e061",
+        "options": [
+          {
+            "text": "Client Side",
+            "votes": 6
+          },
+          {
+            "text": "Server Side",
+            "votes": 21
+          }
+        ]
+      }
+    },
+    {
+      "tool": "read_thread",
+      "passed": true,
+      "evidence": {
+        "nodes": 41,
+        "visible": 40,
+        "deleted": 1,
+        "completeAgainstReportedCount": true,
+        "contentTruncated": false
+      }
+    },
+    {
+      "tool": "read_thread/continuation",
+      "passed": true,
+      "evidence": {
+        "offset": 2,
+        "returned": 2,
+        "nextOffset": 4
+      }
+    },
+    {
+      "tool": "read_comment",
+      "passed": true,
+      "evidence": {
+        "id": "fd73ff8f-1435-4609-a1fb-3ef43a458561",
+        "ancestors": 1,
+        "sourceUrl": "https://bugbounty.forum/post/0198fcf1-d3c6-4a79-a377-1fb90b28c21c#comment-fd73ff8f-1435-4609-a1fb-3ef43a458561"
+      }
+    },
+    {
+      "tool": "list_flairs",
+      "passed": true,
+      "evidence": {
+        "count": 20
+      }
+    },
+    {
+      "tool": "user_profile",
+      "passed": true,
+      "evidence": {
+        "id": "221eccaa",
+        "nickname": "FrostyRonin"
+      }
+    },
+    {
+      "tool": "user_activity",
+      "passed": true,
+      "evidence": {
+        "kind": "comments",
+        "pages": [
+          1,
+          2
+        ],
+        "counts": [
+          2,
+          2
+        ]
+      }
+    },
+    {
+      "tool": "extract_references",
+      "passed": true,
+      "evidence": {
+        "links": 2,
+        "codeBlocks": 0,
+        "extraction": {
+          "inputContentTruncated": false,
+          "totalLinksFound": 2,
+          "totalCodeBlocksFound": 0,
+          "linksOmitted": 0,
+          "codeBlocksOmitted": 0,
+          "externalUrlsFetched": false,
+          "codeExecuted": false,
+          "codeFormat": "fenced_markdown_only"
+        }
+      }
+    },
+    {
+      "tool": "read_threads",
+      "passed": true,
+      "evidence": {
+        "requested": 2,
+        "attempted": 2
+      }
+    },
+    {
+      "tool": "research_plan",
+      "passed": true,
+      "evidence": {
+        "theme": "authorization",
+        "queries": [
+          "IDOR",
+          "BOLA",
+          "authorization",
+          "access control"
+        ]
+      }
+    },
+    {
+      "tool": "resource/prompt",
+      "passed": true,
+      "evidence": {
+        "resources": 1,
+        "prompts": 1
+      }
+    }
+  ]
+}
