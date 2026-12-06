@@ -87,7 +87,7 @@ All **12 tools** are read-only.
 | `list_flairs` | Discover native post formats and technical topic labels with IDs. | `fresh` |
 | `user_profile` | Read pseudonymous public author metadata and nullable counts. | `user` |
 | `user_activity` | Browse an author's public posts or comments. | `user`, `kind`, `page`, `pageSize` |
-| `extract_references` | Extract HTTP(S) references and fenced Markdown code as inert text. | `post`, `maxItems`, `maxComments` |
+| `extract_references` | Extract HTTP(S) references and fenced Markdown code as inert text. | `post`, `commentOffset`, `referenceOffset`, `maxItems`, `maxComments` |
 | `research_plan` | Produce up to four curated query suggestions plus relevant primary references; no network calls. | `topic` |
 
 `post` accepts a post UUID or canonical HTTPS forum URL. `user` accepts the public eight-character hexadecimal author ID or `https://bugbounty.forum/u/ID`, not a nickname. `comment` is a comment UUID.
@@ -146,6 +146,8 @@ The following are MCP `tools/call` parameters.
 
 For comment-search continuation, use `commentCoverage.nextOffset` with `search_forum.commentOffset`. Increasing `page` only advances the post side.
 
+For extraction, pass the fields in `extraction.next` back to `extract_references`, retaining `post`. This finishes the links/code item window before advancing its comment window, including references after node 200. `referenceOffset` indexes links followed by fenced code in that selected window. The post is extracted only with `commentOffset=0`; links are deduplicated within each window and retain every source URL. Compare fetch times: `fresh:false` reuses available cache entries but does not guarantee a stable snapshot. Clipped input/code remains explicit and identifies `read_post`/`read_comment` recovery; item offsets do not continue clipped body text.
+
 A useful agent workflow is `research_plan` → `search_forum` → `read_thread` / `read_comment` → `extract_references` → independently verify relevant primary sources. Planning covers authorization/IDOR/BOLA, OAuth/sessions, browser security, SSRF, HTTP/cache/desync, recon/API, business logic, races, and reporting. These are curated query suggestions, not claimed findings or a complete forum taxonomy.
 
 ## Evidence and completeness
@@ -190,7 +192,7 @@ The post and its comments are separate requests, not an atomic snapshot. Offset 
 | `read_threads` | 1–3 threads, default 30 / maximum 50 comments per thread. |
 | `maxContentChars` | 2,000 in lists/search/activity; 15,000 in direct reads; supported 100–80,000. |
 | Shared content budget | 80,000 characters per read; poll labels use the same budget. |
-| Reference extraction | Up to 200 reply nodes by default; 30 links/items by default; at most 20 code blocks, 4,000 characters each. |
+| Reference extraction | Up to 200 reply nodes per window; 30 combined links/code items by default, at most 20 code blocks per response, 4,000 UTF-16 units each. Follow `extraction.next` for omitted items and later comment windows. |
 
 `read_threads` caps `maxContentChars` at 5,000 per item. Extraction only recognizes fenced Markdown code, not every possible code representation.
 

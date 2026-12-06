@@ -58,7 +58,7 @@ Szablon konfiguracji z przykładową ścieżką: [mcp.example.json](mcp.example.
 | `list_flairs` | Aktualne natywne etykiety postów i ich UUID. `excludeFlairIds` wyklucza wskazane etykiety; nie jest filtrem pozytywnego wyboru. |
 | `user_profile` | Profil publicznego autora: `user` jako ośmioznakowy identyfikator szesnastkowy lub URL `/u/ID`; nie nick. |
 | `user_activity` | Publiczne posty albo komentarze autora: `user`, `kind: "posts" / "comments"`, `page`, `pageSize`, `maxContentChars`, `fresh`. |
-| `extract_references` | Linki HTTP(S) i ogrodzone bloki kodu Markdown z posta/odpowiedzi: `post`, `maxItems`, `maxComments`, `fresh`. Nie otwiera linków i nie wykonuje kodu. |
+| `extract_references` | Linki HTTP(S) i ogrodzone bloki kodu Markdown z posta/odpowiedzi: `post`, `commentOffset`, `referenceOffset`, `maxItems`, `maxComments`, `fresh`. Nie otwiera linków i nie wykonuje kodu. |
 | `research_plan` | Lokalny plan researchu: `topic`. Do czterech krótkich fraz, proponowany tok pracy i oficjalne źródła OWASP/specyfikacji. Bez sieci i bez deklarowania wyników. |
 
 Wspólne zasady argumentów:
