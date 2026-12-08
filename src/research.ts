@@ -102,11 +102,11 @@ const limitations = [
 
 export const researchGuide = `Live bugbounty.forum research guide
 
-Start with forum_status to check actual source access and available capabilities. Use list_posts for the live feed and list_flairs for the site's real flair vocabulary. Curated research phrases are not native tags or evidence of results.
+Known post/comment IDs go directly to the narrowest read. Use forum_status for access diagnostics, list_posts for a requested live feed and list_flairs only when native labels are needed. None is routine preflight. Curated research phrases are not native tags or evidence of results.
 
-research_plan({topic}) returns up to four short query suggestions and references without making any network requests. Call search_forum({query,searchType:'all'|'posts'|'comments',page,pageSize,commentOffset,commentLimit}) for each useful query. The vertical bars describe choices, not a literal searchType value. Search hits only identify candidate evidence. Do not assume Boolean operators, date filters or exhaustive matching. Upstream comment search ignores pagination and its total describes posts (site-wide in comments-only mode), not the number of matching comments: commentOffset/commentLimit provide a local comment window only, not upstream pagination.
+research_plan({topic}) returns up to four short query suggestions and references without making any network requests. When discovery is needed, start with one focused search_forum({query,searchType:'all'|'posts'|'comments',page,pageSize,commentOffset,commentLimit}) and expand query variants only for unresolved evidence. The vertical bars describe choices, not a literal searchType value. Search hits only identify candidate evidence. Do not assume Boolean operators, date filters or exhaustive matching. Upstream comment search ignores pagination and its total describes posts (site-wide in comments-only mode), not the number of matching comments: commentOffset/commentLimit provide a local comment window only, not upstream pagination.
 
-Use read_post for the original post, then read_thread({post,commentOffset,maxComments,maxContentChars,fresh}) for bounded conversation context. Follow returned continuation/coverage information instead of claiming a complete discussion from one slice. Check cache age and fetch time; request fresh:true when current state matters. Preserve deleted/comment tombstones, missing-parent markers, author, timestamps and IDs. Reaching a local output limit or seeing fewer comments than a site counter does not prove that all comments were read. read_comment({post,comment}) retrieves a particular contribution; read_threads({posts,maxComments}) compares a small bounded set of threads while preserving their individual outcomes.
+Use read_post for the original post; use read_thread({post,commentOffset,maxComments,maxContentChars,fresh}) only when bounded reply context matters. Follow returned continuation/coverage information instead of claiming a complete discussion from one slice. Check cache age and fetch time; request fresh:true when current state matters. Preserve deleted/comment tombstones, missing-parent markers, author, timestamps and IDs. Reaching a local output limit or seeing fewer comments than a site counter does not prove that all comments were read. read_comment({post,comment}) retrieves a particular contribution; read_threads({posts,maxComments}) compares a small bounded set of threads while preserving their individual outcomes.
 
 Public reads share a serialized queue capped at 32 distinct reads, including the active one; identical reads coalesce. CLIENT_BUSY means retry after pending work finishes. The total per-read deadline includes queue, pacing, retries and body reads. Cancelled/expired queued work is removed. Cancelling one coalesced caller does not cancel other callers. forum_status reports the pending limit, queued/active counts and overload/timeout/cancellation counters.
 
@@ -134,12 +134,12 @@ export function planResearch(topic: string): ResearchPlan {
     theme: theme?.name ?? "general",
     queries,
     workflow: [
-      "Call forum_status; use list_posts for live context and list_flairs only for native site labels.",
-      "Run these curated phrases with search_forum, inspecting posts and comments separately when needed; record each search's actual coverage.",
-      "Open promising IDs with read_post and read_thread; follow comment continuation and retain parent context, tombstones, timestamps and explicit cache age.",
+      "Known IDs go directly to reads. Use forum_status for diagnostics, list_posts for a requested live feed and list_flairs only when native labels are unknown.",
+      "Choose one focused phrase for search_forum; expand only for missing evidence and record actual coverage.",
+      "Read decisive post IDs with read_post; use read_thread and comment continuation only for relevant reply context, retaining parents, tombstones, timestamps and cache age.",
       theme?.question ?? "Separate the research question, source claims and missing evidence; revise the query vocabulary based on actual returned content.",
       "Use read_comment for precise citations, read_threads for bounded comparisons and extract_references for source URLs; do not execute or automatically fetch linked content.",
-      "Use user_profile and user_activity only for public author context; preserve contradictory replies and cross-check claims against applicable primary references.",
+      "Use user_profile/user_activity only if public author context is needed; preserve contradictions and check applicable primary references for material unresolved claims.",
       "Record known facts, hypotheses, counterevidence and unanswered questions separately. Do not report suggested queries as discoveries or research as a confirmed finding.",
     ],
     primaryReferences: [...coreReferences, ...(theme?.references ?? [])].map((reference) => ({ ...reference })),
